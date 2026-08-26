@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Birthday QR Code 🎂</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --rose:    #E8607A;
+      --gold:    #F5C842;
+      --cream:   #FFF8F0;
+      --plum:    #3D1A3A;
+      --blush:   #FFD6E0;
+      --spotify: #1DB954;
+    }
+    body {
+      background: var(--plum);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden; position: relative;
+      padding: 40px 16px;
+    }
+    .bg-dot {
+      position: fixed; border-radius: 50%;
+      opacity: .15; animation: float linear infinite;
+      pointer-events: none;
+    }
+    @keyframes float {
+      0%   { transform: translateY(110vh) rotate(0deg); }
+      100% { transform: translateY(-10vh) rotate(360deg); }
+    }
+    .card {
+      background: var(--cream);
+      border-radius: 28px;
+      padding: 52px 38px 44px;
+      max-width: 460px; width: 100%;
+      text-align: center;
+      position: relative; z-index: 10;
+      box-shadow: 0 30px 80px rgba(0,0,0,.45);
+    }
+    .ribbon {
+      position: absolute; top: -14px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold); color: var(--plum);
+      font-size: .7rem; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase;
+      padding: 5px 18px; border-radius: 30px;
+      box-shadow: 0 3px 10px rgba(0,0,0,.2);
+      white-space: nowrap;
+    }
+    .crown { font-size: 50px; line-height: 1; margin-bottom: 6px; display: block; }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: clamp(1.5rem, 5vw, 2rem);
+      color: var(--plum); line-height: 1.15; margin-bottom: 4px;
+    }
+    .card-sub { font-size: .9rem; color: #9a7a96; letter-spacing: .03em; margin-bottom: 28px; }
+
+    .qr-wrap {
+      background: #fff; border-radius: 20px; padding: 18px;
+      display: inline-flex; flex-direction: column;
+      align-items: center; gap: 12px;
+      box-shadow: 0 6px 24px rgba(61,26,58,.12);
+      margin-bottom: 26px;
+      border: 3px solid var(--blush);
+    }
+    #qrcode canvas, #qrcode img { border-radius: 10px; }
+    .qr-label { font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--rose); }
+
+    /* ── tabs ── */
+    .tabs {
+      display: flex; gap: 0;
+      background: #f0e4ed; border-radius: 14px;
+      padding: 4px; margin-bottom: 20px;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 8px;
+      background: transparent; border: none;
+      border-radius: 11px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .83rem; font-weight: 500;
+      color: #9a7a96; cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .tab-btn.active { background: #fff; color: var(--plum); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── inputs ── */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; text-align: left; }
+    label { font-size: .82rem; font-weight: 500; color: var(--plum); }
+    input[type="text"], input[type="url"], textarea {
+      width: 100%; padding: 11px 14px;
+      border: 2px solid #e8d4e5; border-radius: 12px;
+      font-family: 'DM Sans', sans-serif; font-size: .9rem;
+      color: var(--plum); background: #fff; outline: none;
+      transition: border-color .2s; resize: none;
+    }
+    input:focus, textarea:focus { border-color: var(--rose); }
+
+    /* spotify field */
+    .spotify-field input[type="url"] {
+      border-color: rgba(29,185,84,.35);
+    }
+    .spotify-field input[type="url"]:focus { border-color: var(--spotify); }
+    .spotify-field label { color: var(--spotify); }
+
+    .field-hint { font-size: .73rem; color: #bba8b9; margin-top: 2px; line-height: 1.5; }
+    .field-hint code { background: #f0e4ed; padding: 1px 5px; border-radius: 4px; font-size: .7rem; }
+
+    .btn {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, var(--rose), #c94466);
+      color: #fff; border: none; border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .97rem; font-weight: 600;
+      cursor: pointer; letter-spacing: .02em;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 6px 20px rgba(232,96,122,.35);
+      margin-top: 4px;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(232,96,122,.45); }
+    #downloadBtn {
+      display: none; margin-top: 10px;
+      background: linear-gradient(135deg, var(--plum), #6b3368);
+      box-shadow: 0 6px 20px rgba(61,26,58,.3);
+    }
+    .hint { font-size: .75rem; color: #bba8b9; margin-top: 14px; line-height: 1.65; }
+  </style>
+</head>
+<body>
+
+<script>
+  const colors = ['#E8607A','#F5C842','#FFD6E0','#c94466','#1DB954'];
+  for (let i=0;i<20;i++) {
+    const d=document.createElement('div'); d.className='bg-dot';
+    const s=Math.random()*18+5;
+    d.style.cssText=`width:${s}px;height:${s}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}vw;animation-duration:${Math.random()*10+7}s;animation-delay:${Math.random()*-15}s;`;
+    document.body.appendChild(d);
+  }
+</script>
+
+<div class="card">
+  <div class="ribbon">🎀 Generator QR Ulang Tahun</div>
+  <span class="crown">👑</span>
+  <h1 class="card-title">Birthday QR Code</h1>
+  <p class="card-sub">Scan untuk kejutan spesial ✨</p>
+
+  <div class="qr-wrap">
+    <div id="qrcode"></div>
+    <span class="qr-label">🎂 Scan Aku!</span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('basic',this)">👤 Dasar</button>
+    <button class="tab-btn" onclick="switchTab('spotify',this)">🎵 Spotify</button>
+    <button class="tab-btn" onclick="switchTab('advanced',this)">⚙️ Lanjutan</button>
+  </div>
+
+  <!-- TAB: BASIC -->
+  <div class="tab-panel active" id="tab-basic">
+    <div class="field">
+      <label>Nama yang berulang tahun</label>
+      <input type="text" id="nameInput" placeholder="mis. Rara, Dinda, Budi…" maxlength="30"/>
+    </div>
+    <div class="field">
+      <label>Pesan dari hati 💌</label>
+      <textarea id="msgInput" rows="2" placeholder="mis. Semoga panjang umur dan bahagia selalu!"></textarea>
+    </div>
+  </div>
+
+  <!-- TAB: SPOTIFY -->
+  <div class="tab-panel" id="tab-spotify">
+    <div class="field spotify-field">
+      <label>🎵 Link Spotify (lagu / playlist / album)</label>
+      <input type="url" id="spotifyInput" placeholder="https://open.spotify.com/track/xxxxx"/>
+      <div class="field-hint">
+        Buka Spotify → lagu/playlist → titik tiga → <code>Share</code> → <code>Copy link</code><br>
+        Atau paste link playlist favoritnya langsung di sini!
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ADVANCED -->
+  <div class="tab-panel" id="tab-advanced">
+    <div class="field">
+      <label>URL halaman kejutan (opsional)</label>
+      <input type="url" id="urlInput" placeholder="https://..."/>
+      <div class="field-hint">Kosongkan jika pakai file lokal. Isi setelah di-host di Netlify / GitHub Pages.</div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="generateQR()">✨ Generate QR Code</button>
+  <button class="btn" id="downloadBtn" onclick="downloadQR()">⬇️ Download QR Code</button>
+
+  <p class="hint">Host <strong>birthday-surprise.html</strong> online, lalu masukkan URL-nya di tab Lanjutan.</p>
+</div>
+
+<script>
+  const origin = window.location.origin + window.location.pathname.replace('birthday-qr.html','');
+  document.getElementById('urlInput').value = origin + 'birthday-surprise.html';
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+    btn.classList.add('active');
+    generateQR();
+  }
+
+  let qr = null;
+
+  function buildURL() {
+    const base    = document.getElementById('urlInput').value.trim() || (origin+'birthday-surprise.html');
+    const name    = encodeURIComponent(document.getElementById('nameInput').value.trim() || 'Kamu');
+    const msg     = encodeURIComponent(document.getElementById('msgInput').value.trim() || 'Semoga panjang umur, sehat selalu, dan semua impianmu terwujud! 🌟');
+    const spotify = document.getElementById('spotifyInput').value.trim();
+
+    let url = `${base}?name=${name}&msg=${msg}`;
+    if (spotify) {
+      // extract type/id from spotify link
+      try {
+        const u = new URL(spotify);
+        const parts = u.pathname.split('/').filter(Boolean);
+        if (parts.length >= 2) url += `&spotify=${parts[0]}%2F${parts[1].split('?')[0]}`;
+      } catch(_) {}
+    }
+    return url;
+  }
+
+  function generateQR() {
+    const container = document.getElementById('qrcode');
+    container.innerHTML = '';
+    qr = new QRCode(container, {
+      text: buildURL(),
+      width: 210, height: 210,
+      colorDark: '#3D1A3A', colorLight: '#FFFFFF',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+    document.getElementById('downloadBtn').style.display = 'block';
+  }
+
+  function downloadQR() {
+    const canvas = document.querySelector('#qrcode canvas');
+    if (!canvas) { alert('Generate QR dulu ya!'); return; }
+    const link = document.createElement('a');
+    link.download = 'birthday-qr.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  window.addEventListener('load', generateQR);
+
+  // auto-regenerate on input change
+  ['nameInput','msgInput','spotifyInput','urlInput'].forEach(id => {
+    document.getElementById(id).addEventListener('input', ()=>generateQR());
+  });
+</script>
+</body>
+</html>
